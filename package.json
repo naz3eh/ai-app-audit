@@ -1,0 +1,41 @@
+{
+  "name": "ai-app-audit",
+  "version": "0.1.0",
+  "description": "List every AI desktop app on your Mac and what it can do: TCC permissions, login items, background helpers. Read-only, offline, no sudo.",
+  "license": "MIT",
+  "author": "Nazeeh Vahora",
+  "type": "module",
+  "bin": {
+    "ai-app-audit": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "os": [
+    "darwin"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.test.json && node --test build/test/*.test.js",
+    "clean": "rm -rf dist build"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "typescript": "^5.4.0"
+  },
+  "keywords": [
+    "macos",
+    "privacy",
+    "tcc",
+    "audit",
+    "security",
+    "ai"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/naz3eh/ai-app-audit.git"
+  }
+}
