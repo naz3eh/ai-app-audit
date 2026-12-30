@@ -99,7 +99,16 @@ function colorEnabled(options: CliOptions): boolean {
   return true;
 }
 
+function trapEpipe(): void {
+  process.stdout.on('error', (error: NodeJS.ErrnoException) => {
+    if (error.code === 'EPIPE') {
+      process.exit(0);
+    }
+  });
+}
+
 async function main(): Promise<void> {
+  trapEpipe();
   const options = parseArgs(process.argv.slice(2));
   const version = toolVersion();
 

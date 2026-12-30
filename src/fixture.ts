@@ -30,7 +30,11 @@ interface FixtureTcc {
   };
 }
 
-function loadDbReport(fixture: FixtureDb | undefined, defaultPath: string): { report: TccDbReport; rows: TccRow[] } {
+function loadDbReport(
+  fixture: FixtureDb | undefined,
+  defaultPath: string,
+  source: 'user-db' | 'system-db',
+): { report: TccDbReport; rows: TccRow[] } {
   if (!fixture) {
     return {
       report: { path: defaultPath, exists: false, readable: false, schema: 'unknown' },
@@ -47,7 +51,7 @@ function loadDbReport(fixture: FixtureDb | undefined, defaultPath: string): { re
   if (!report.readable || schema === 'unknown') {
     return { report, rows: [] };
   }
-  const rows = parseAccessRows(fixture.rows ?? [], schema, defaultPath.includes('/Library/Application') && !defaultPath.startsWith('/Users') ? 'system-db' : 'user-db');
+  const rows = parseAccessRows(fixture.rows ?? [], schema, source);
   return { report, rows };
 }
 
@@ -60,8 +64,8 @@ export async function loadFixture(dir: string): Promise<RawScan> {
 
   const userDbPath = '~/Library/Application Support/com.apple.TCC/TCC.db';
   const systemDbPath = '/Library/Application Support/com.apple.TCC/TCC.db';
-  const user = loadDbReport(tccRaw.userDb, userDbPath);
-  const system = loadDbReport(tccRaw.systemDb, systemDbPath);
+  const user = loadDbReport(tccRaw.userDb, userDbPath, 'user-db');
+  const system = loadDbReport(tccRaw.systemDb, systemDbPath, 'system-db');
 
   const tccutilRows: TccRow[] = (tccRaw.tccutil?.rows ?? [])
     .filter((r) => typeof r.service === 'string' && typeof r.client === 'string')

@@ -12,7 +12,7 @@ export interface Colorizer {
 
 export function makeColorizer(enabled: boolean): Colorizer {
   const wrap = (code: string) => (text: string) =>
-    enabled ? `[${code}m${text}[0m` : text;
+    enabled ? `\u001b[${code}m${text}\u001b[0m` : text;
   return {
     red: wrap('31'),
     yellow: wrap('33'),
@@ -138,7 +138,9 @@ export function renderAudit(
       sections.push(renderApp(appAudit, c).join('\n'));
     }
   }
-  out.push(sections.join('\n\n'));
+  if (sections.length > 0) {
+    out.push(sections.join('\n\n'));
+  }
 
   if (audit.possiblyAi.length > 0) {
     out.push('');
@@ -156,14 +158,16 @@ export function renderAudit(
         guessSections.push(renderApp(appAudit, c).join('\n'));
       }
     }
-    out.push(guessSections.join('\n\n'));
+    if (guessSections.length > 0) {
+      out.push(guessSections.join('\n\n'));
+    }
   }
 
   out.push('');
   out.push(renderSummary(audit, c));
   out.push(c.dim('Read-only. Nothing left this Mac.'));
   out.push('');
-  return out.join('\n');
+  return out.join('\n').replace(/\n{3,}/g, '\n\n');
 }
 
 export function renderSummary(audit: Audit, c: Colorizer): string {
