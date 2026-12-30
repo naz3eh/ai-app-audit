@@ -77,6 +77,6 @@ test('render: summary counts appear', async () => {
 
 test('render: no em dashes or en dashes anywhere', async () => {
   const out = await renderDemo({ all: true, fdaNotice: true });
-  assert.ok(!out.includes('—'), 'no em dash');
-  assert.ok(!out.includes('–'), 'no en dash');
+  assert.ok(!out.includes('\u2014'), 'no em dash');
+  assert.ok(!out.includes('\u2013'), 'no en dash');
 });
