@@ -2,7 +2,9 @@
 
 One command shows every AI desktop app on your Mac and what it can actually do: screen recording, accessibility control, full disk access, camera, microphone, input monitoring, automation, login items and background helpers. Read-only, offline, no sudo.
 
-## Sample output
+## Example output
+
+Illustrative output from the demo fixture (`--fixture test/fixtures/demo`).
 
 ```
 ai-app-audit  ·  8 AI apps found  ·  Full Disk Access: yes
@@ -41,7 +43,7 @@ Summary: 2 can read all your files, 2 can see your screen, 3 can control input, 
 Read-only. Nothing left this Mac.
 ```
 
-(Rendered from `test/fixtures/demo` so no real machine's data appears here. Colors in a real terminal: red for screen, input and full disk access, yellow for mic, camera and background items, dim for the rest.)
+(Colors in a real terminal: red for screen, input and full disk access, yellow for mic, camera and background items, dim for the rest.)
 
 ## Install and run
 
@@ -81,7 +83,7 @@ Colors are also disabled when stdout is not a terminal or when `NO_COLOR` is set
 
 Rows are attributed to apps by exact bundle id, by bundle id prefix (so `com.openai.codex.helper` counts for ChatGPT), by vendor prefix for single-app vendors (so a `com.anthropic.*` helper counts for Claude), or by path inside the `.app` bundle for path-based rows. Shared vendor updaters (Google Keystone, Microsoft AutoUpdate) are never attributed to a single app, because they serve every app of that vendor.
 
-**macOS 27 note.** Apple moved the per-user TCC database into a protected system container that nothing can read, not even a process with Full Disk Access, and the old path no longer exists. The system database is still readable with Full Disk Access, and Apple's intended replacement for user-scope records is `tccutil list`, which needs no Full Disk Access. ai-app-audit uses `tccutil list` automatically on systems where it is enabled, reads the system database directly, and merges everything it finds. On macOS 26 and earlier both databases are read directly.
+**macOS 27 note.** The per-user TCC database moved to `/private/var/containers/Data/ProtectedSystem/[UUID]/Data/Library/Application Support/com.apple.TCC/` and is unreadable even with Full Disk Access, as reported by [Csaba Fitzl](https://x.com/theevilbit/status/2066636569818136663) and Wojciech Regula via [mjtsai.com](https://mjtsai.com/blog/2026/07/24/golden-gate-application-support-protection/). The old path in the home folder no longer exists. The system database is still readable with Full Disk Access. `tccutil list` can return these records without Full Disk Access on builds where it is enabled; on 27.0.1 it exits with code 64. ai-app-audit uses `tccutil list` automatically on systems where it answers, reads the system database directly, and merges everything it finds. On macOS 26 and earlier both databases are read directly.
 
 What that means in practice, since the two databases split services by type:
 
@@ -201,7 +203,7 @@ Tests use Node's built-in test runner with fixture data in `test/fixtures/` (no 
 - TCC database viewers: [Mac-Nerd/tcctool](https://github.com/Mac-Nerd/tcctool) dumps both TCC databases to CSV, [slyd0g/SwiftParseTCC](https://github.com/slyd0g/SwiftParseTCC) prints them as tables, and [cch1rag/Clearance](https://github.com/cch1rag/Clearance) is a local-first GUI for browsing and editing a copy of the database. These show raw rows for every app on the system; ai-app-audit interprets the rows for AI apps and adds persistence, helper and risk context.
 - Context: https://x.com/mert/status/2137886754015207615
 
-None of these claim to be the first or only tool in this space, and neither does ai-app-audit.
+ai-app-audit builds on the work above.
 
 ## License
 
