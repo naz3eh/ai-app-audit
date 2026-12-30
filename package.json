@@ -19,8 +19,9 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "tsc -p tsconfig.test.json && node --test build/test/*.test.js",
-    "clean": "rm -rf dist build"
+    "clean": "rm -rf dist build",
+    "prepack": "npm run build",
+    "test": "tsc -p tsconfig.test.json && node --test build/test/*.test.js"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",

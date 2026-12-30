@@ -142,25 +142,23 @@ export function renderAudit(
     out.push(sections.join('\n\n'));
   }
 
-  if (audit.possiblyAi.length > 0) {
+  const guessSections: string[] = [];
+  for (const appAudit of audit.possiblyAi) {
+    const notable = appHasActiveFindings(appAudit);
+    if (!notable && !options.all) {
+      continue;
+    }
+    const rows = rowsForApp(appAudit);
+    if (rows.length === 0) {
+      guessSections.push(renderEmptyApp(appAudit, c, permissionsUnknown).join('\n'));
+    } else {
+      guessSections.push(renderApp(appAudit, c).join('\n'));
+    }
+  }
+  if (guessSections.length > 0) {
     out.push('');
     out.push(c.dim('Possibly AI (guessed by name or bundled models):'));
-    const guessSections: string[] = [];
-    for (const appAudit of audit.possiblyAi) {
-      const notable = appHasActiveFindings(appAudit);
-      if (!notable && !options.all) {
-        continue;
-      }
-      const rows = rowsForApp(appAudit);
-      if (rows.length === 0) {
-        guessSections.push(renderEmptyApp(appAudit, c, permissionsUnknown).join('\n'));
-      } else {
-        guessSections.push(renderApp(appAudit, c).join('\n'));
-      }
-    }
-    if (guessSections.length > 0) {
-      out.push(guessSections.join('\n\n'));
-    }
+    out.push(guessSections.join('\n\n'));
   }
 
   out.push('');
@@ -192,6 +190,9 @@ export function renderSummary(audit: Audit, c: Colorizer): string {
     parts.push(`${s.startAtLogin} start at login`);
   }
   if (parts.length === 0) {
+    if (!audit.tccReadable) {
+      return c.bold('Summary: permission data unavailable without Full Disk Access, nothing else notable found.');
+    }
     return c.bold('Summary: no powerful permissions found on audited AI apps.');
   }
   return c.bold(`Summary: ${parts.join(', ')}.`);
