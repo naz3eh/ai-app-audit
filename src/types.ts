@@ -98,12 +98,21 @@ export interface AppAudit {
   powerScore: number;
 }
 
+export interface AuditCoverage {
+  userScope: boolean;
+  systemScope: boolean;
+  tccutil: boolean;
+  macosMajor: number | null;
+}
+
 export interface Audit {
   apps: AppAudit[];
   possiblyAi: AppAudit[];
   fullDiskAccess: 'yes' | 'no';
   tccReadable: boolean;
   macosVersion: string;
+  coverage: AuditCoverage;
+  userScopeGap: boolean;
   summary: SummaryCounts;
 }
 

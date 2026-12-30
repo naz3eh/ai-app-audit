@@ -125,7 +125,15 @@ async function readTccDb(
   return { report, rows: parseAccessRows(result.rows as RawAccessRow[], schema, source) };
 }
 
-function runTccutil(args: string[]): Promise<{ stdout: string; stderr: string; code: number }> {
+export interface TccutilResult {
+  stdout: string;
+  stderr: string;
+  code: number;
+}
+
+export type TccutilRunner = (args: string[]) => Promise<TccutilResult>;
+
+function runTccutil(args: string[]): Promise<TccutilResult> {
   return new Promise((resolve) => {
     execFile(
       '/usr/bin/tccutil',
@@ -181,8 +189,9 @@ export function parseTccutilState(stdout: string, code: number): TccRowState | n
 
 export async function collectTccutilRows(
   clientFilter?: (client: string, clientType: 0 | 1) => boolean,
+  runner: TccutilRunner = runTccutil,
 ): Promise<{ rows: TccRow[]; supported: boolean; ran: boolean }> {
-  const probe = await runTccutil(['list']);
+  const probe = await runner(['list']);
   if (tccutilUnsupported(probe)) {
     return { rows: [], supported: false, ran: false };
   }
@@ -196,7 +205,7 @@ export async function collectTccutilRows(
   const rows: TccRow[] = [];
 
   for (const service of listedServices) {
-    const clientsResult = await runTccutil(['list', '-s', service]);
+    const clientsResult = await runner(['list', '-s', service]);
     if (clientsResult.code !== 0 && parseTccutilLines(clientsResult.stdout).length === 0) {
       continue;
     }
@@ -210,7 +219,7 @@ export async function collectTccutilRows(
     });
 
     const states = await mapLimit(candidates, 8, async (client) => {
-      const detail = await runTccutil(['list', '-s', service, '-b', client]);
+      const detail = await runner(['list', '-s', service, '-b', client]);
       const state = parseTccutilState(detail.stdout, detail.code);
       return { client, state };
     });

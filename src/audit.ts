@@ -160,14 +160,33 @@ export function analyze(scan: RawScan, options: { macosVersion?: string } = {}):
   const apps = known.map((app) => auditApp(app, scan, all, rows)).sort(byPowerThenName);
   const possiblyAi = heuristicApps.map((app) => auditApp(app, scan, all, rows)).sort(byPowerThenName);
 
+  const macosMajor = parseMacosMajor(options.macosVersion ?? '');
+  const userScope = scan.tcc.tccutilRan || scan.tcc.userDb.readable;
+  const systemScope = scan.tcc.tccutilRan || scan.tcc.systemDb.readable;
   return {
     apps,
     possiblyAi,
     fullDiskAccess: scan.tcc.systemDb.readable ? 'yes' : 'no',
     tccReadable: scan.tcc.systemDb.readable || scan.tcc.userDb.readable || scan.tcc.tccutilRan,
     macosVersion: options.macosVersion ?? '',
+    coverage: {
+      userScope,
+      systemScope,
+      tccutil: scan.tcc.tccutilRan,
+      macosMajor,
+    },
+    userScopeGap: macosMajor !== null && macosMajor >= 27 && !scan.tcc.tccutilRan && !scan.tcc.userDb.readable,
     summary: summarize(apps),
   };
+}
+
+export function parseMacosMajor(version: string): number | null {
+  const match = /^(\d+)/.exec(version.trim());
+  if (!match || !match[1]) {
+    return null;
+  }
+  const n = Number(match[1]);
+  return Number.isFinite(n) ? n : null;
 }
 
 export function appHasActiveFindings(audit: AppAudit): boolean {

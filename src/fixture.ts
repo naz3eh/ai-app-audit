@@ -55,10 +55,25 @@ function loadDbReport(
   return { report, rows };
 }
 
-export async function loadFixture(dir: string): Promise<RawScan> {
+export interface FixtureScan {
+  scan: RawScan;
+  macosVersion: string;
+}
+
+async function readJsonOrNull(path: string): Promise<unknown> {
+  try {
+    return JSON.parse(await readFile(path, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+export async function loadFixture(dir: string): Promise<FixtureScan> {
   const appsRaw = JSON.parse(await readFile(join(dir, 'apps.json'), 'utf8')) as unknown;
   const tccRaw = JSON.parse(await readFile(join(dir, 'tcc.json'), 'utf8')) as FixtureTcc;
   const launchRaw = JSON.parse(await readFile(join(dir, 'launch-items.json'), 'utf8')) as unknown;
+  const metaRaw = (await readJsonOrNull(join(dir, 'meta.json'))) as { macosVersion?: unknown } | null;
+  const macosVersion = metaRaw && typeof metaRaw.macosVersion === 'string' ? metaRaw.macosVersion : '';
 
   const apps = (Array.isArray(appsRaw) ? appsRaw : []) as InstalledApp[];
 
@@ -99,5 +114,5 @@ export async function loadFixture(dir: string): Promise<RawScan> {
     }
   }
 
-  return { apps, tcc, launchItems };
+  return { scan: { apps, tcc, launchItems }, macosVersion };
 }

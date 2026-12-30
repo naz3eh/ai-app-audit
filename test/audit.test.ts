@@ -11,7 +11,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const fixtures = join(here, '..', '..', 'test', 'fixtures');
 
 test('analyze: demo fixture attributes permissions to the right apps', async () => {
-  const scan = await loadFixture(join(fixtures, 'demo'));
+  const { scan } = await loadFixture(join(fixtures, 'demo'));
   const audit = analyze(scan, { macosVersion: '27.0.1' });
 
   const claude = audit.apps.find((a) => a.app.bundleId === 'com.anthropic.claudefordesktop');
@@ -33,14 +33,14 @@ test('analyze: demo fixture attributes permissions to the right apps', async () 
 });
 
 test('analyze: helper bundle id rows attribute to the parent app', async () => {
-  const scan = await loadFixture(join(fixtures, 'demo'));
+  const { scan } = await loadFixture(join(fixtures, 'demo'));
   const audit = analyze(scan);
   const claude = audit.apps.find((a) => a.app.bundleId === 'com.anthropic.claudefordesktop');
   assert.equal(claude?.permissions.fullDiskAccess, 'granted');
 });
 
 test('analyze: spotify rows never leak into AI apps', async () => {
-  const scan = await loadFixture(join(fixtures, 'demo'));
+  const { scan } = await loadFixture(join(fixtures, 'demo'));
   const audit = analyze(scan);
   for (const app of audit.apps) {
     if (app.app.bundleId === 'com.granola.app' || app.app.bundleId === 'com.superduper.superwhisper' || app.app.bundleId === 'com.openai.codex') {
@@ -51,7 +51,7 @@ test('analyze: spotify rows never leak into AI apps', async () => {
 });
 
 test('analyze: launch items attribute, shared updaters do not', async () => {
-  const scan = await loadFixture(join(fixtures, 'demo'));
+  const { scan } = await loadFixture(join(fixtures, 'demo'));
   const audit = analyze(scan);
   const claude = audit.apps.find((a) => a.app.bundleId === 'com.anthropic.claudefordesktop');
   const agents = claude?.persistence.filter((p) => p.kind === 'launch-agent') ?? [];
@@ -70,7 +70,7 @@ test('analyze: launch items attribute, shared updaters do not', async () => {
 });
 
 test('analyze: power ordering puts full disk, screen and input first', async () => {
-  const scan = await loadFixture(join(fixtures, 'demo'));
+  const { scan } = await loadFixture(join(fixtures, 'demo'));
   const audit = analyze(scan);
   assert.equal(audit.apps[0]?.app.bundleId, 'com.superduper.superwhisper');
   assert.equal(audit.apps[1]?.app.bundleId, 'com.anthropic.claudefordesktop');
@@ -81,7 +81,7 @@ test('analyze: power ordering puts full disk, screen and input first', async () 
 });
 
 test('analyze: summary counts distinct apps per capability', async () => {
-  const scan = await loadFixture(join(fixtures, 'demo'));
+  const { scan } = await loadFixture(join(fixtures, 'demo'));
   const audit = analyze(scan);
   assert.equal(audit.summary.screen, 2);
   assert.equal(audit.summary.controlInput, 3);
@@ -92,7 +92,7 @@ test('analyze: summary counts distinct apps per capability', async () => {
 });
 
 test('analyze: fda-denied fixture marks permissions unknown, never none', async () => {
-  const scan = await loadFixture(join(fixtures, 'fda-denied'));
+  const { scan } = await loadFixture(join(fixtures, 'fda-denied'));
   const audit = analyze(scan);
   const claude = audit.apps.find((a) => a.app.bundleId === 'com.anthropic.claudefordesktop');
   assert.ok(claude);
@@ -104,7 +104,7 @@ test('analyze: fda-denied fixture marks permissions unknown, never none', async 
 });
 
 test('analyze: launch agents still surface when permission data is missing', async () => {
-  const scan = await loadFixture(join(fixtures, 'fda-denied'));
+  const { scan } = await loadFixture(join(fixtures, 'fda-denied'));
   const audit = analyze(scan);
   const claude = audit.apps.find((a) => a.app.bundleId === 'com.anthropic.claudefordesktop');
   assert.equal(claude?.persistence.some((p) => p.kind === 'launch-agent'), true);

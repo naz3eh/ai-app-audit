@@ -124,6 +124,16 @@ export function renderAudit(
     out.push('');
   }
 
+  if (audit.userScopeGap) {
+    out.push(
+      c.dim('note: macOS 27 does not expose camera, microphone or automation grants on this build.'),
+    );
+    out.push(
+      c.dim('      ai-app-audit reads them through tccutil list automatically where macOS offers it.'),
+    );
+    out.push('');
+  }
+
   const permissionsUnknown = !audit.tccReadable;
   const sections: string[] = [];
   for (const appAudit of audit.apps) {
@@ -207,6 +217,13 @@ export function jsonReport(audit: Audit, toolVersion: string): string {
       macosVersion: audit.macosVersion,
       fullDiskAccess: audit.fullDiskAccess,
       tccReadable: audit.tccReadable,
+      coverage: {
+        userScope: audit.coverage.userScope,
+        systemScope: audit.coverage.systemScope,
+        tccutil: audit.coverage.tccutil,
+        macosMajor: audit.coverage.macosMajor,
+      },
+      userScopeGap: audit.userScopeGap,
     },
     apps: audit.apps.map(serializeApp),
     possiblyAi: audit.possiblyAi.map((a) => ({

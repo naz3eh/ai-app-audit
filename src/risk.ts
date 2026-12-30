@@ -22,7 +22,7 @@ export const PERMISSION_META: Record<PermissionService, PermissionMeta> = {
     label: 'Screen Recording',
     risk: 'can see everything on your screen',
     severity: 'red',
-    scope: 'user',
+    scope: 'system',
     power: 80,
   },
   accessibility: {

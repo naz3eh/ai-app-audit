@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Claude",
+    "bundleId": "com.anthropic.claudefordesktop",
+    "path": "/Applications/Claude.app",
+    "version": "20.5529.0",
+    "tag": "AI app",
+    "heuristic": false,
+    "heuristicReasons": [],
+    "helpers": []
+  },
+  {
+    "name": "Raycast",
+    "bundleId": "com.raycast.macos",
+    "path": "/Applications/Raycast.app",
+    "version": "1.103.0",
+    "tag": "General app with AI features",
+    "heuristic": false,
+    "heuristicReasons": [],
+    "helpers": []
+  },
+  {
+    "name": "Superwhisper",
+    "bundleId": "com.superduper.superwhisper",
+    "path": "/Applications/Superwhisper.app",
+    "version": "2.4.1",
+    "tag": "AI app",
+    "heuristic": false,
+    "heuristicReasons": [],
+    "helpers": []
+  }
+]

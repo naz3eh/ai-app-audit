@@ -10,7 +10,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const fixtures = join(here, '..', '..', 'test', 'fixtures');
 
 async function renderDemo(options: { all?: boolean; fdaNotice?: boolean } = {}) {
-  const scan = await loadFixture(join(fixtures, 'demo'));
+  const { scan } = await loadFixture(join(fixtures, 'demo'));
   const audit = analyze(scan, { macosVersion: '27.0.1' });
   const color = makeColorizer(false);
   return renderAudit(audit, { color, all: options.all ?? false, fdaNotice: options.fdaNotice ?? false });
@@ -50,7 +50,7 @@ test('render: no ANSI codes when color disabled', async () => {
 });
 
 test('render: colorizer emits ANSI when enabled', async () => {
-  const scan = await loadFixture(join(fixtures, 'demo'));
+  const { scan } = await loadFixture(join(fixtures, 'demo'));
   const audit = analyze(scan);
   const out = renderAudit(audit, { color: makeColorizer(true), fdaNotice: false });
   assert.ok(out.includes('[31m'), 'red present');
@@ -58,7 +58,7 @@ test('render: colorizer emits ANSI when enabled', async () => {
 });
 
 test('render: fda notice includes the exact fix path', async () => {
-  const scan = await loadFixture(join(fixtures, 'fda-denied'));
+  const { scan } = await loadFixture(join(fixtures, 'fda-denied'));
   const audit = analyze(scan);
   const out = renderAudit(audit, { color: makeColorizer(false), fdaNotice: true });
   assert.match(out, /System Settings > Privacy & Security > Full Disk Access > enable your terminal app, then rerun/);

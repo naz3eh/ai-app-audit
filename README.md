@@ -81,7 +81,19 @@ Colors are also disabled when stdout is not a terminal or when `NO_COLOR` is set
 
 Rows are attributed to apps by exact bundle id, by bundle id prefix (so `com.openai.codex.helper` counts for ChatGPT), by vendor prefix for single-app vendors (so a `com.anthropic.*` helper counts for Claude), or by path inside the `.app` bundle for path-based rows. Shared vendor updaters (Google Keystone, Microsoft AutoUpdate) are never attributed to a single app, because they serve every app of that vendor.
 
-**macOS 27 note.** Apple moved the per-user TCC database into a protected system container that nothing can read, and the old path no longer exists. The system database is still readable with Full Disk Access, and Apple's intended replacement for user-scope records is `tccutil list`, which needs no Full Disk Access. ai-app-audit uses `tccutil list` automatically on systems where it is enabled, reads the system database directly, and merges everything it finds. On macOS 26 and earlier both databases are read directly.
+**macOS 27 note.** Apple moved the per-user TCC database into a protected system container that nothing can read, not even a process with Full Disk Access, and the old path no longer exists. The system database is still readable with Full Disk Access, and Apple's intended replacement for user-scope records is `tccutil list`, which needs no Full Disk Access. ai-app-audit uses `tccutil list` automatically on systems where it is enabled, reads the system database directly, and merges everything it finds. On macOS 26 and earlier both databases are read directly.
+
+What that means in practice, since the two databases split services by type:
+
+| Scenario | Screen Recording, Accessibility, Input Monitoring, Full Disk Access | Camera, Microphone, Automation |
+|---|---|---|
+| macOS 26 and earlier, with Full Disk Access | visible | visible |
+| macOS 26 and earlier, no Full Disk Access | not visible | not visible |
+| macOS 27, with Full Disk Access | visible (system database) | visible only where `tccutil list` is enabled |
+| macOS 27, `tccutil list` enabled | visible, no Full Disk Access needed | visible, no Full Disk Access needed |
+| macOS 27, neither | not visible | not visible, and a dim note says so |
+
+The split is documented in public TCC forensics writeups and is not guaranteed stable across releases, so ai-app-audit always queries every source it can and merges the rows instead of trusting the split. Fields it cannot read are reported as `unknown`, never as `none`, and the tool prints exactly what is missing and why instead of failing quietly.
 
 **Persistence.** LaunchAgents and LaunchDaemons in `~/Library/LaunchAgents`, `/Library/LaunchAgents` and `/Library/LaunchDaemons` are parsed (`Label`, `Program` or `ProgramArguments[0]`, `RunAtLoad`, `KeepAlive`) and attributed the same way. Bundled helpers inside each app (`Contents/Library/LoginItems`, `Contents/Library/LaunchServices`) are reported as potential background items, worded as such because a bundled helper is not proof of an active login item.
 
@@ -110,7 +122,14 @@ To grant it: System Settings > Privacy & Security > Full Disk Access > enable yo
   "host": {
     "macosVersion": "27.0.1",
     "fullDiskAccess": "yes",
-    "tccReadable": true
+    "tccReadable": true,
+    "coverage": {
+      "userScope": true,
+      "systemScope": true,
+      "tccutil": false,
+      "macosMajor": 27
+    },
+    "userScopeGap": false
   },
   "apps": [
     {
@@ -152,6 +171,8 @@ To grant it: System Settings > Privacy & Security > Full Disk Access > enable yo
 ```
 
 Permission states: `granted`, `limited`, `denied`, `none` (no record exists), `unknown` (the data source was unreadable, usually missing Full Disk Access). Persistence kinds: `launch-agent`, `launch-daemon`, `login-item` (helper bundled inside the app), `helper`.
+
+Host fields: `coverage.userScope` means camera, microphone and automation records were readable (per-user database or `tccutil list`), `coverage.systemScope` means screen recording, accessibility, input monitoring and full disk access records were readable (system database or `tccutil list`), `coverage.tccutil` means `tccutil list` answered on this system, and `userScopeGap` means this macOS 27 build exposes no way to read the user-scope records at all.
 
 ## Adding an app
 

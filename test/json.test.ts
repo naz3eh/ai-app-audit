@@ -20,7 +20,7 @@ const SERVICES = [
 ];
 
 test('json: stable schema shape', async () => {
-  const scan = await loadFixture(join(fixtures, 'demo'));
+  const { scan } = await loadFixture(join(fixtures, 'demo'));
   const audit = analyze(scan, { macosVersion: '27.0.1' });
   const parsed = JSON.parse(jsonReport(audit, '0.1.0'));
 
@@ -35,7 +35,7 @@ test('json: stable schema shape', async () => {
 });
 
 test('json: every app carries all seven permission states', async () => {
-  const scan = await loadFixture(join(fixtures, 'demo'));
+  const { scan } = await loadFixture(join(fixtures, 'demo'));
   const audit = analyze(scan);
   const parsed = JSON.parse(jsonReport(audit, '0.1.0'));
   const valid = new Set(['granted', 'limited', 'denied', 'none', 'unknown']);
@@ -50,7 +50,7 @@ test('json: every app carries all seven permission states', async () => {
 });
 
 test('json: fda-denied path reports unknown never none', async () => {
-  const scan = await loadFixture(join(fixtures, 'fda-denied'));
+  const { scan } = await loadFixture(join(fixtures, 'fda-denied'));
   const audit = analyze(scan);
   const parsed = JSON.parse(jsonReport(audit, '0.1.0'));
   const claude = parsed.apps.find((a: { bundleId: string }) => a.bundleId === 'com.anthropic.claudefordesktop');
@@ -62,7 +62,7 @@ test('json: fda-denied path reports unknown never none', async () => {
 });
 
 test('json: possibly-ai apps carry heuristic reasons', async () => {
-  const scan = await loadFixture(join(fixtures, 'demo'));
+  const { scan } = await loadFixture(join(fixtures, 'demo'));
   const audit = analyze(scan);
   const parsed = JSON.parse(jsonReport(audit, '0.1.0'));
   assert.equal(parsed.possiblyAi.length, 1);
@@ -70,7 +70,7 @@ test('json: possibly-ai apps carry heuristic reasons', async () => {
 });
 
 test('json: includes quiet apps without needing all flag', async () => {
-  const scan = await loadFixture(join(fixtures, 'demo'));
+  const { scan } = await loadFixture(join(fixtures, 'demo'));
   const audit = analyze(scan);
   const parsed = JSON.parse(jsonReport(audit, '0.1.0'));
   assert.ok(parsed.apps.some((a: { bundleId: string }) => a.bundleId === 'notion.id'));

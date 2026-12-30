@@ -122,16 +122,18 @@ async function main(): Promise<void> {
   }
 
   let scan;
-  let version2 = '';
+  let hostVersion = '';
   if (options.fixtureDir) {
-    scan = await loadFixture(options.fixtureDir);
+    const fixture = await loadFixture(options.fixtureDir);
+    scan = fixture.scan;
+    hostVersion = fixture.macosVersion;
   } else {
     const collected = await collectScan();
     scan = collected.scan;
-    version2 = collected.version;
+    hostVersion = collected.version;
   }
 
-  const audit = analyze(scan, { macosVersion: version2 });
+  const audit = analyze(scan, { macosVersion: hostVersion });
   const tcc = scan.tcc;
   const fdaNotice =
     !tcc.tccutilRan &&
