@@ -1,0 +1,19 @@
+{
+  "userDb": {
+    "exists": true,
+    "readable": false,
+    "schema": "unknown",
+    "rows": []
+  },
+  "systemDb": {
+    "exists": true,
+    "readable": false,
+    "schema": "unknown",
+    "rows": []
+  },
+  "tccutil": {
+    "supported": false,
+    "ran": false,
+    "rows": []
+  }
+}

@@ -1,0 +1,31 @@
+[
+  {
+    "path": "~/Library/LaunchAgents/com.anthropic.claudefordesktop.login.plist",
+    "domain": "user-agent",
+    "plist": {
+      "Label": "com.anthropic.claudefordesktop.login",
+      "ProgramArguments": ["/Applications/Claude.app/Contents/Library/LoginItems/Claude Login Helper.app/Contents/MacOS/Claude Login Helper", "--quiet"],
+      "RunAtLoad": true,
+      "KeepAlive": false
+    }
+  },
+  {
+    "path": "~/Library/LaunchAgents/com.superduper.superwhisper.agent.plist",
+    "domain": "user-agent",
+    "plist": {
+      "Label": "com.superduper.superwhisper.agent",
+      "Program": "/Applications/Superwhisper.app/Contents/MacOS/Superwhisper",
+      "RunAtLoad": true,
+      "KeepAlive": true
+    }
+  },
+  {
+    "path": "~/Library/LaunchAgents/com.google.keystone.agent.plist",
+    "domain": "user-agent",
+    "plist": {
+      "Label": "com.google.keystone.agent",
+      "Program": "/Library/Google/GoogleSoftwareUpdate/GoogleSoftwareUpdate.bundle/Contents/Resources/GoogleSoftwareUpdateAgent.app/Contents/MacOS/GoogleSoftwareUpdateAgent",
+      "RunAtLoad": true
+    }
+  }
+]
