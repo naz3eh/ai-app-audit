@@ -151,7 +151,7 @@ test('renderMainView shows a live agent block with the spec fields', () => {
     openFiles: [
       { path: '/Users/x/code/truck-sim/a.ts', pathClass: 'project', pid: 100, processName: 'codex' },
     ],
-    connections: [{ host: '1.2.3.4', port: 443, resolved: null, firstSeen: 1000, lastSeen: 1000, sockets: 1, open: true }],
+    connections: [{ host: '1.2.3.4', port: 443, resolved: null, firstSeen: 1000, lastSeen: 1000, sockets: 1, open: true, pids: [100] }],
     verified: true,
     note: '',
     receipt: null,

@@ -135,7 +135,15 @@
         return;
       }
       var fileCount = (card.openFiles || []).filter(function (f) { return f.pid === pid; }).length;
-      var suffix = fileCount > 0 ? ' <span class="dim">- ' + fileCount + ' file' + (fileCount === 1 ? '' : 's') + '</span>' : '';
+      var connCount = (card.connections || []).filter(function (c) { return c.open && (c.pids || []).indexOf(pid) >= 0; }).length;
+      var bits = [];
+      if (fileCount > 0) {
+        bits.push(fileCount + ' file' + (fileCount === 1 ? '' : 's'));
+      }
+      if (connCount > 0) {
+        bits.push(connCount + ' connection' + (connCount === 1 ? '' : 's'));
+      }
+      var suffix = bits.length > 0 ? ' <span class="dim">- ' + bits.join(', ') + '</span>' : '';
       out.push('<li style="padding-left:' + depth * 14 + 'px">' + esc(proc.basename) +
         ' <span class="dim">(' + proc.pid + ')</span>' + suffix + '</li>');
       (card.processes || []).filter(function (x) { return x.ppid === pid; }).forEach(function (child) {

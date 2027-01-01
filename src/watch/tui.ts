@@ -214,9 +214,13 @@ export function renderDetailView(state: FrameState, card: AgentCard): string[] {
       return;
     }
     const fileCount = card.openFiles.filter((f) => f.pid === pid).length;
+    const connCount = card.connections.filter((c) => c.open && c.pids.includes(pid)).length;
     const bits: string[] = [];
     if (fileCount > 0) {
       bits.push(`${fileCount} file${fileCount === 1 ? '' : 's'}`);
+    }
+    if (connCount > 0) {
+      bits.push(`${connCount} connection${connCount === 1 ? '' : 's'}`);
     }
     const suffix = bits.length > 0 ? ` - ${bits.join(', ')}` : '';
     lines.push(`  ${'  '.repeat(depth)}${proc.basename} (${proc.pid})${colors.dim(suffix)}`);

@@ -23,6 +23,7 @@ export interface ConnectionInfo {
   lastSeen: number;
   sockets: number;
   open: boolean;
+  pids: number[];
 }
 
 export interface OpenFileInfo {
@@ -392,12 +393,16 @@ export class Watcher {
           lastSeen: now,
           sockets: 0,
           open: true,
+          pids: [],
         };
         internal.connMap.set(endpointKey, conn);
       }
       conn.open = true;
       conn.lastSeen = now;
       conn.sockets += 1;
+      if (!conn.pids.includes(entry.pid)) {
+        conn.pids.push(entry.pid);
+      }
       if (!conn.resolved && this.resolveNames && !isPrivateOrLocalIp(entry.remoteHost)) {
         conn.resolved = this.resolver.get(entry.remoteHost);
       }
