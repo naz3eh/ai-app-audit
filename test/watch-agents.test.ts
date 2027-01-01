@@ -19,7 +19,6 @@ test('node with claude-code in argv matches Claude Code', () => {
 test('other agent basenames match their rules', () => {
   for (const [binary, expected] of [
     ['codex', 'Codex'],
-    ['cursor-agent', 'Cursor Agent'],
     ['gemini', 'Gemini CLI'],
     ['opencode', 'OpenCode'],
     ['aider', 'Aider'],
@@ -29,6 +28,18 @@ test('other agent basenames match their rules', () => {
     assert.ok(rule, `expected a rule for ${binary}`);
     assert.equal(rule.name, expected);
   }
+});
+
+test('cursor-agent really runs as node with a versioned path (verified with ps)', () => {
+  const rule = matchAgentRule(
+    'node',
+    '/Users/x/.local/share/cursor-agent/versions/2025.09.18-7ae6800/node --use-system-ca /Users/x/.local/share/cursor-agent/versions/2025.09.18-7ae6800/index.js',
+  );
+  assert.ok(rule);
+  assert.equal(rule.name, 'Cursor Agent');
+  assert.equal(rule.verified, true);
+  // plain node processes must not match
+  assert.equal(matchAgentRule('node', 'node server.js'), null);
 });
 
 test('unrelated processes do not match', () => {
