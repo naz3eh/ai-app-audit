@@ -6,6 +6,7 @@ import { analyze } from './audit.js';
 import { collectScan } from './collect.js';
 import { loadFixture } from './fixture.js';
 import { jsonReport, makeColorizer, renderAudit } from './render.js';
+import { parseWatchArgs, runWatch } from './watch/watch.js';
 
 interface CliOptions {
   json: boolean;
@@ -72,6 +73,21 @@ Usage: ai-app-audit [--json] [--all] [--no-color] [--version] [--help]
   --help       print this help
 
 Read-only and offline. No sudo needed. Nothing is written but stdout.
+
+ai-app-audit watch: live view of what AI agents are doing right now.
+
+Usage: ai-app-audit watch [--ui] [--port N] [--interval MS] [--no-open]
+                          [--no-notify] [--no-resolve] [--json]
+
+  --ui           serve the web UI on 127.0.0.1 instead of the terminal UI
+  --port N       first port to try for the web UI (default 4170)
+  --interval MS  check interval in milliseconds (default 1000, minimum 500)
+  --no-open      do not open the browser automatically with --ui
+  --no-notify    disable macOS notifications for secret file access
+  --no-resolve   never resolve IP addresses to hostnames
+  --json         stream events as NDJSON to stdout, no interface
+
+Watch mode is read-only: it runs ps and lsof and never writes anything.
 `;
 
 function toolVersion(): string {
@@ -109,7 +125,26 @@ function trapEpipe(): void {
 
 async function main(): Promise<void> {
   trapEpipe();
-  const options = parseArgs(process.argv.slice(2));
+  const argv = process.argv.slice(2);
+
+  if (argv[0] === 'watch') {
+    const { opts, error } = parseWatchArgs(argv.slice(1));
+    if (error) {
+      process.stderr.write(`ai-app-audit watch: ${error}\n`);
+      process.exitCode = 2;
+      return;
+    }
+    const run = await runWatch(opts);
+    const shutdown = () => {
+      run.close();
+      process.exit(0);
+    };
+    process.on('SIGINT', shutdown);
+    process.on('SIGTERM', shutdown);
+    return;
+  }
+
+  const options = parseArgs(argv);
   const version = toolVersion();
 
   if (options.version) {

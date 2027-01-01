@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ai-app-audit - watching</title>
+<link rel="stylesheet" href="/style.css?t=__TOKEN__">
+</head>
+<body>
+<header>
+  <h1>ai-app-audit watch</h1>
+  <p class="tagline" id="status-bar">connecting...</p>
+</header>
+<div class="layout">
+  <main id="cards">
+  </main>
+  <aside id="side-panel" hidden></aside>
+</div>
+<div class="empty" id="empty-state">
+  <p>No agents running. Start Claude Code, Codex, t3code or Cursor and they appear here.</p>
+</div>
+<footer>
+  <p>Checked every second. Very quick file reads can be missed. Read-only.</p>
+  <p id="no-resolve-note" class="dim" hidden>Nothing leaves this Mac.</p>
+</footer>
+<script src="/app.js?t=__TOKEN__"></script>
+</body>
+</html>

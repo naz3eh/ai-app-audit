@@ -1,0 +1,14 @@
+p990
+cclaude
+fcwd
+tDIR
+n/Users/x/code/truck-sim
+f3
+tREG
+n/Users/x/code/truck-sim/src/main.ts
+f6
+tREG
+n/Users/x/Documents/notes.md
+f7
+tREG
+n/Users/x/.ssh/config
