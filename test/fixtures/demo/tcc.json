@@ -1,0 +1,37 @@
+{
+  "userDb": {
+    "exists": true,
+    "readable": true,
+    "schema": "auth_value",
+    "rows": [
+      { "service": "kTCCServiceScreenCapture", "client": "com.anthropic.claudefordesktop", "client_type": 0, "auth_value": 2 },
+      { "service": "kTCCServiceScreenCapture", "client": "com.openai.codex", "client_type": 0, "auth_value": 2 },
+      { "service": "kTCCServiceScreenCapture", "client": "com.todesktop.230313mzl4w4u92", "client_type": 0, "auth_value": 0 },
+      { "service": "kTCCServiceMicrophone", "client": "com.superduper.superwhisper", "client_type": 0, "auth_value": 2 },
+      { "service": "kTCCServiceMicrophone", "client": "com.granola.app", "client_type": 0, "auth_value": 2 },
+      { "service": "kTCCServiceMicrophone", "client": "com.openai.codex", "client_type": 0, "auth_value": 2 },
+      { "service": "kTCCServiceCamera", "client": "com.openai.codex", "client_type": 0, "auth_value": 3 },
+      { "service": "kTCCServiceAppleEvents", "client": "com.raycast.macos", "client_type": 0, "auth_value": 2 },
+      { "service": "kTCCServiceScreenCapture", "client": "/Applications/GPT Pad.app/Contents/MacOS/GPT Pad", "client_type": 1, "auth_value": 2 },
+      { "service": "kTCCServiceMicrophone", "client": "com.spotify.client", "client_type": 0, "auth_value": 2 }
+    ]
+  },
+  "systemDb": {
+    "exists": true,
+    "readable": true,
+    "schema": "auth_value",
+    "rows": [
+      { "service": "kTCCServiceAccessibility", "client": "com.anthropic.claudefordesktop", "client_type": 0, "auth_value": 2 },
+      { "service": "kTCCServiceAccessibility", "client": "com.superduper.superwhisper", "client_type": 0, "auth_value": 2 },
+      { "service": "kTCCServiceAccessibility", "client": "com.raycast.macos", "client_type": 0, "auth_value": 2 },
+      { "service": "kTCCServiceListenEvent", "client": "com.superduper.superwhisper", "client_type": 0, "auth_value": 2 },
+      { "service": "kTCCServiceSystemPolicyAllFiles", "client": "com.superduper.superwhisper", "client_type": 0, "auth_value": 2 },
+      { "service": "kTCCServiceSystemPolicyAllFiles", "client": "com.anthropic.claudefordesktop.helper", "client_type": 0, "auth_value": 2 }
+    ]
+  },
+  "tccutil": {
+    "supported": false,
+    "ran": false,
+    "rows": []
+  }
+}

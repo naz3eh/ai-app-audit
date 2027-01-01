@@ -1,0 +1,26 @@
+{
+  "userDb": {
+    "exists": false,
+    "readable": false,
+    "schema": "unknown",
+    "rows": []
+  },
+  "systemDb": {
+    "exists": true,
+    "readable": false,
+    "schema": "unknown",
+    "rows": []
+  },
+  "tccutil": {
+    "supported": true,
+    "ran": true,
+    "rows": [
+      { "service": "kTCCServiceScreenCapture", "client": "com.anthropic.claudefordesktop", "clientType": 0, "state": "granted" },
+      { "service": "kTCCServiceMicrophone", "client": "com.superduper.superwhisper", "clientType": 0, "state": "granted" },
+      { "service": "kTCCServiceCamera", "client": "com.anthropic.claudefordesktop", "clientType": 0, "state": "limited" },
+      { "service": "kTCCServiceAccessibility", "client": "com.raycast.macos", "clientType": 0, "state": "granted" },
+      { "service": "kTCCServiceAppleEvents", "client": "com.raycast.macos", "clientType": 0, "state": "granted" },
+      { "service": "kTCCServiceMicrophone", "client": "com.anthropic.claudefordesktop", "clientType": 0, "state": "denied" }
+    ]
+  }
+}

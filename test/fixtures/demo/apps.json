@@ -1,0 +1,103 @@
+[
+  {
+    "name": "Claude",
+    "bundleId": "com.anthropic.claudefordesktop",
+    "path": "/Applications/Claude.app",
+    "version": "20.5529.0",
+    "tag": "AI app",
+    "heuristic": false,
+    "heuristicReasons": [],
+    "helpers": [
+      {
+        "kind": "login-item",
+        "name": "Claude Login Helper",
+        "path": "/Applications/Claude.app/Contents/Library/LoginItems/Claude Login Helper.app"
+      }
+    ]
+  },
+  {
+    "name": "ChatGPT",
+    "bundleId": "com.openai.codex",
+    "path": "/Applications/ChatGPT.app",
+    "version": "1.2026.300",
+    "tag": "AI app",
+    "heuristic": false,
+    "heuristicReasons": [],
+    "helpers": []
+  },
+  {
+    "name": "Cursor",
+    "bundleId": "com.todesktop.230313mzl4w4u92",
+    "path": "/Applications/Cursor.app",
+    "version": "1.9.0",
+    "tag": "AI app",
+    "heuristic": false,
+    "heuristicReasons": [],
+    "helpers": []
+  },
+  {
+    "name": "Superwhisper",
+    "bundleId": "com.superduper.superwhisper",
+    "path": "/Applications/Superwhisper.app",
+    "version": "2.4.1",
+    "tag": "AI app",
+    "heuristic": false,
+    "heuristicReasons": [],
+    "helpers": []
+  },
+  {
+    "name": "Raycast",
+    "bundleId": "com.raycast.macos",
+    "path": "/Applications/Raycast.app",
+    "version": "1.103.0",
+    "tag": "General app with AI features",
+    "heuristic": false,
+    "heuristicReasons": [],
+    "helpers": []
+  },
+  {
+    "name": "Granola",
+    "bundleId": "com.granola.app",
+    "path": "/Applications/Granola.app",
+    "version": "6.1.0",
+    "tag": "AI app",
+    "heuristic": false,
+    "heuristicReasons": [],
+    "helpers": []
+  },
+  {
+    "name": "Ollama",
+    "bundleId": "com.electron.ollama",
+    "path": "/Applications/Ollama.app",
+    "version": "0.13.0",
+    "tag": "AI app",
+    "heuristic": false,
+    "heuristicReasons": [],
+    "helpers": [
+      {
+        "kind": "login-item",
+        "name": "OllamaHelper",
+        "path": "/Applications/Ollama.app/Contents/Library/LoginItems/OllamaHelper.app"
+      }
+    ]
+  },
+  {
+    "name": "Notion",
+    "bundleId": "notion.id",
+    "path": "/Applications/Notion.app",
+    "version": "4.2.0",
+    "tag": "General app with AI features",
+    "heuristic": false,
+    "heuristicReasons": [],
+    "helpers": []
+  },
+  {
+    "name": "GPT Pad",
+    "bundleId": "com.acme.gptpad",
+    "path": "/Applications/GPT Pad.app",
+    "version": "0.9.0",
+    "heuristic": true,
+    "heuristicReasons": ["name contains \"gpt\""],
+    "helpers": []
+  }
+]

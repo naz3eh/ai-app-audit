@@ -1,0 +1,11 @@
+[
+  {
+    "path": "~/Library/LaunchAgents/com.anthropic.claudefordesktop.login.plist",
+    "domain": "user-agent",
+    "plist": {
+      "Label": "com.anthropic.claudefordesktop.login",
+      "ProgramArguments": ["/Applications/Claude.app/Contents/Library/LoginItems/Claude Login Helper.app/Contents/MacOS/Claude Login Helper"],
+      "RunAtLoad": true
+    }
+  }
+]

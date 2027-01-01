@@ -1,0 +1,24 @@
+{
+  "userDb": {
+    "exists": false,
+    "readable": false,
+    "schema": "unknown",
+    "rows": []
+  },
+  "systemDb": {
+    "exists": true,
+    "readable": true,
+    "schema": "auth_value",
+    "rows": [
+      { "service": "kTCCServiceScreenCapture", "client": "com.anthropic.claudefordesktop", "client_type": 0, "auth_value": 2 },
+      { "service": "kTCCServiceAccessibility", "client": "com.raycast.macos", "client_type": 0, "auth_value": 2 },
+      { "service": "kTCCServiceListenEvent", "client": "com.superduper.superwhisper", "client_type": 0, "auth_value": 2 },
+      { "service": "kTCCServiceAccessibility", "client": "com.superduper.superwhisper", "client_type": 0, "auth_value": 2 }
+    ]
+  },
+  "tccutil": {
+    "supported": false,
+    "ran": false,
+    "rows": []
+  }
+}
