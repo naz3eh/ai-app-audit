@@ -8,15 +8,17 @@
 </head>
 <body>
 <header>
-  <h1>ai-app-audit</h1>
-  <p class="tagline">watching for agent activity on this Mac</p>
+  <h1>ai-app-audit watch</h1>
+  <p class="tagline" id="status-bar">connecting...</p>
 </header>
-<div class="empty" id="empty-state">
-  <p>No agents running yet.</p>
-  <p class="dim">Start Claude Code, Codex or another agent and it appears here within a second.</p>
+<div class="layout">
+  <main id="cards">
+  </main>
+  <aside id="side-panel" hidden></aside>
 </div>
-<main id="cards">
-</main>
+<div class="empty" id="empty-state">
+  <p>No agents running. Start Claude Code, Codex, t3code or Cursor and they appear here.</p>
+</div>
 <footer>
   <p>Checked every second. Very quick file reads can be missed. Read-only.</p>
   <p id="no-resolve-note" class="dim" hidden>Nothing leaves this Mac.</p>

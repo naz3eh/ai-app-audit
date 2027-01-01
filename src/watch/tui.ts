@@ -1,7 +1,7 @@
 import readline from 'node:readline';
 import type { Watcher, AgentCard } from './state.js';
 import type { EventLog, WatchEvent } from './events.js';
-import { headline, canAlsoLine, plural } from './sentences.js';
+import { headline, canAlsoLine, permissionsUnknownLine } from './sentences.js';
 
 const ESC = '\u001b';
 const CSI = `${ESC}[`;
@@ -75,6 +75,11 @@ export interface FrameState {
   width: number;
   height: number;
   copiedFlash: boolean;
+  resolveNames: boolean;
+  fdaStatus: string;
+  terminalRows: { name: string; services: string[] }[];
+  foldersFor: (agentKey: string) => string[];
+  now: number;
 }
 
 function severityColor(colors: TuiColors, severity: string): (s: string) => string {
@@ -96,23 +101,49 @@ function cardHeadline(card: AgentCard): string {
   return headline(fileCount, hostCount, !card.exited);
 }
 
+export function agentCounts(cards: AgentCard[]): { active: number; outside: number } {
+  let active = 0;
+  let outside = 0;
+  for (const card of cards) {
+    if (card.exited) {
+      continue;
+    }
+    active += 1;
+    if (card.openFiles.some((f) => f.pathClass === 'personal' || f.pathClass === 'secret')) {
+      outside += 1;
+    }
+  }
+  return { active, outside };
+}
+
 export function renderMainView(state: FrameState): string[] {
   const { colors, width, home } = state;
   const lines: string[] = [];
-  const title = `AI APP AUDIT - watching for agent activity`;
-  const meta = `every ${state.intervalMs / 1000}s${state.paused ? ' | paused' : ''}`;
-  const gap = Math.max(1, width - title.length - meta.length - 1);
-  lines.push(`${colors.bold(title)}${' '.repeat(gap)}${colors.dim(meta)}`);
+  const { active, outside } = agentCounts(state.cards);
+  const agentPart =
+    active === 0 ? 'no agents running' : `${active} agent${active === 1 ? '' : 's'} running`;
+  const outsidePart = outside > 0 ? ` | ${outside} outside its project` : '';
+  const hostnames = state.resolveNames ? 'hostnames: on' : 'hostnames: off (offline)';
+  const title = `ai-app-audit watch`;
+  const meta = `${agentPart}${outsidePart} | ${hostnames} | ${state.fdaStatus}${state.paused ? ' | paused' : ''}`;
+  lines.push(`${colors.bold(title)}  ${colors.dim(meta)}`);
   lines.push(colors.dim('-'.repeat(Math.min(width, 100))));
-
-  const active = state.cards.filter((c) => !c.exited);
-  const finished = state.cards.filter((c) => c.exited);
 
   if (state.cards.length === 0) {
     lines.push('');
-    lines.push('No agents running. Start Claude Code, Codex or another agent and it appears here.');
+    lines.push('No agents running. Start Claude Code, Codex, t3code or Cursor and they appear here.');
     lines.push('');
-    lines.push(colors.dim('This window checks every second. Very quick file reads can be missed. Read-only.'));
+    if (state.terminalRows.length > 0) {
+      lines.push(colors.dim('Terminals and editors with powerful permissions on this Mac:'));
+      for (const row of state.terminalRows) {
+        lines.push(`  ${row.name}: ${row.services.join(', ')}`);
+      }
+      lines.push('');
+    }
+    lines.push(colors.dim('Checked every second. Very quick file reads can be missed. Read-only.'));
+    if (!state.resolveNames) {
+      lines.push(colors.dim('Nothing leaves this Mac.'));
+    }
     return lines;
   }
 
@@ -122,12 +153,16 @@ export function renderMainView(state: FrameState): string[] {
     const name = card.name.toUpperCase();
     const head = cardHeadline(card);
     const titleLine = `${name} - ${head}`;
-    lines.push(selected ? colors.bold(`> ${titleLine}`) : colors.bold(titleLine));
+    const redFlash = card.lastRedAt > 0 && state.now - card.lastRedAt < 5000;
+    const titleColor = redFlash ? colors.red : colors.bold;
+    lines.push(selected ? titleColor(`> ${titleLine}`) : titleColor(titleLine));
     const project = card.projectRoot ? shortenHome(card.projectRoot, home) : 'unknown folder';
     lines.push(colors.dim(`${project}, running in ${card.host.name}`));
     const canAlso = canAlsoLine(card.host.name, card.host.services);
     if (canAlso) {
-      lines.push(colors.yellow(canAlso));
+      lines.push(colors.dim(canAlso));
+    } else if (card.host.permissionsUnknown) {
+      lines.push(colors.dim(permissionsUnknownLine()));
     }
     if (card.exited && card.receipt) {
       lines.push(colors.dim(card.receipt));
@@ -137,7 +172,7 @@ export function renderMainView(state: FrameState): string[] {
     }
     const agentEvents = state.events
       .filter((e) => e.agentKey === card.key && e.kind !== 'lifecycle')
-      .slice(-6);
+      .slice(-5);
     for (const event of agentEvents) {
       const color = severityColor(colors, event.severity);
       const tag = event.severity === 'green' ? 'green ' : event.severity === 'yellow' ? 'yellow' : 'red   ';
@@ -150,7 +185,7 @@ export function renderMainView(state: FrameState): string[] {
     }
   }
 
-  if (active.length === 0 && finished.length > 0) {
+  if (state.cards.length > 0 && state.cards.every((c) => c.exited)) {
     lines.push(colors.dim('All agents have finished.'));
   }
   return lines;
@@ -165,22 +200,26 @@ export function renderDetailView(state: FrameState, card: AgentCard): string[] {
   lines.push(colors.dim(`${project}, running in ${card.host.name}, pid ${card.rootPid}`));
   const canAlso = canAlsoLine(card.host.name, card.host.services);
   if (canAlso) {
-    lines.push(colors.yellow(canAlso));
+    lines.push(colors.dim(canAlso));
+  } else if (card.host.permissionsUnknown) {
+    lines.push(colors.dim(permissionsUnknownLine()));
   }
   lines.push('');
 
   lines.push(colors.bold('processes'));
   const byPid = new Map(card.processes.map((p) => [p.pid, p]));
-  const childCount = new Map<number, number>();
-  for (const p of card.processes) {
-    childCount.set(p.ppid, (childCount.get(p.ppid) ?? 0) + 1);
-  }
   const renderProc = (pid: number, depth: number) => {
     const proc = byPid.get(pid);
     if (!proc || lines.length > state.height - 10) {
       return;
     }
-    lines.push(`  ${'  '.repeat(depth)}${proc.basename} (${proc.pid})`);
+    const fileCount = card.openFiles.filter((f) => f.pid === pid).length;
+    const bits: string[] = [];
+    if (fileCount > 0) {
+      bits.push(`${fileCount} file${fileCount === 1 ? '' : 's'}`);
+    }
+    const suffix = bits.length > 0 ? ` - ${bits.join(', ')}` : '';
+    lines.push(`  ${'  '.repeat(depth)}${proc.basename} (${proc.pid})${colors.dim(suffix)}`);
     for (const p of card.processes.filter((x) => x.ppid === pid)) {
       renderProc(p.pid, depth + 1);
     }
@@ -215,9 +254,21 @@ export function renderDetailView(state: FrameState, card: AgentCard): string[] {
   for (const conn of conns.slice(0, 10)) {
     const name = conn.resolved ? `${conn.resolved} (${conn.host})` : conn.host;
     const state2 = conn.open ? 'open' : 'closed';
-    lines.push(`  ${colors.green(`${name}:${conn.port}`)} ${colors.dim(state2)}`);
+    lines.push(`  ${colors.green(`${name}:${conn.port}`)} ${colors.dim(`${state2}, first seen ${timeOf(conn.firstSeen)}`)}`);
   }
   lines.push('');
+
+  const folders = state.foldersFor(card.key).filter((f) => f !== '/');
+  if (folders.length > 0) {
+    lines.push(colors.bold('folders touched'));
+    for (const folder of folders.slice(0, 8)) {
+      lines.push(`  ${shortenHome(folder, home)}`);
+    }
+    if (folders.length > 8) {
+      lines.push(colors.dim(`  and ${folders.length - 8} more`));
+    }
+    lines.push('');
+  }
 
   lines.push(colors.bold('activity'));
   const agentEvents = state.events.filter((e) => e.agentKey === card.key).slice(-8);
@@ -243,6 +294,9 @@ export interface TuiDeps {
   copyToClipboard: (text: string) => void;
   onQuit: () => void;
   colorEnabled: boolean;
+  resolveNames: boolean;
+  fdaStatus: string;
+  terminalRows: { name: string; services: string[] }[];
 }
 
 export class Tui {
@@ -386,6 +440,11 @@ export class Tui {
       width,
       height,
       copiedFlash: Date.now() < this.copiedFlashUntil,
+      resolveNames: this.deps.resolveNames,
+      fdaStatus: this.deps.fdaStatus,
+      terminalRows: this.deps.terminalRows,
+      foldersFor: (key) => this.deps.watcher.foldersFor(key),
+      now: Date.now(),
     };
     let lines: string[];
     if (this.detailKey) {
@@ -410,4 +469,3 @@ export class Tui {
   }
 }
 
-export { plural };

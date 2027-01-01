@@ -12,6 +12,7 @@ export interface HostInfo {
   bundleId: string | null;
   name: string;
   services: string[];
+  permissionsUnknown: boolean;
 }
 
 export interface ConnectionInfo {
@@ -49,6 +50,7 @@ export interface AgentCard {
   verified: boolean;
   note: string;
   receipt: string | null;
+  lastRedAt: number;
 }
 
 interface CardInternal {
@@ -61,6 +63,7 @@ interface CardInternal {
   hostsEver: Set<string>;
   seenHosts: Set<string>;
   connMap: Map<string, ConnectionInfo>;
+  foldersEver: Set<string>;
 }
 
 export interface TickInput {
@@ -77,10 +80,11 @@ export interface WatcherOptions {
   resolveNames: boolean;
   lookupServices?: (bundleId: string) => string[];
   lookupAppInfo?: (appPath: string) => { bundleId: string | null; name: string } | null;
+  permissionsUnknown?: () => boolean;
 }
 
 const FILE_EVENT_SUPPRESS_MS = 10_000;
-const FILE_TYPES = new Set(['REG', 'VREG']);
+const FILE_TYPES = new Set(['REG', 'VREG', 'DIR', 'VDIR']);
 
 export class Watcher {
   private readonly home: string;
@@ -90,6 +94,7 @@ export class Watcher {
   private readonly resolver = new Resolver();
   private readonly lookupServices?: (bundleId: string) => string[];
   private readonly lookupAppInfo?: (appPath: string) => { bundleId: string | null; name: string } | null;
+  private readonly permissionsUnknown: () => boolean;
   private readonly cards = new Map<string, CardInternal>();
   private readonly rootPidToKey = new Map<number, string>();
   private readonly appInfoCache = new Map<string, { bundleId: string | null; name: string } | null>();
@@ -101,6 +106,15 @@ export class Watcher {
     this.resolveNames = opts.resolveNames;
     this.lookupServices = opts.lookupServices;
     this.lookupAppInfo = opts.lookupAppInfo;
+    this.permissionsUnknown = opts.permissionsUnknown ?? (() => false);
+  }
+
+  foldersFor(agentKey: string): string[] {
+    const internal = this.cards.get(agentKey);
+    if (!internal) {
+      return [];
+    }
+    return [...internal.foldersEver].sort();
   }
 
   agentCards(): AgentCard[] {
@@ -205,7 +219,8 @@ export class Watcher {
           services = [];
         }
       }
-      return { appPath: hostAppPath, bundleId: info?.bundleId ?? null, name, services };
+      const unknown = services.length === 0 && this.permissionsUnknown();
+      return { appPath: hostAppPath, bundleId: info?.bundleId ?? null, name, services, permissionsUnknown: unknown };
     }
     const parent = ancestors[0];
     return {
@@ -213,6 +228,7 @@ export class Watcher {
       bundleId: null,
       name: parent ? parent.basename : 'unknown host',
       services: [],
+      permissionsUnknown: false,
     };
   }
 
@@ -237,6 +253,7 @@ export class Watcher {
       verified: root.rule.verified,
       note: root.rule.note,
       receipt: null,
+      lastRedAt: 0,
     };
     const internal: CardInternal = {
       card,
@@ -248,6 +265,7 @@ export class Watcher {
       hostsEver: new Set<string>(),
       seenHosts: new Set<string>(),
       connMap: new Map<string, ConnectionInfo>(),
+      foldersEver: new Set<string>(),
     };
     this.cards.set(key, internal);
     this.rootPidToKey.set(root.root.pid, key);
@@ -288,6 +306,9 @@ export class Watcher {
       if (!FILE_TYPES.has(entry.type)) {
         continue;
       }
+      if (entry.fd === 'cwd' || entry.fd === 'txt' || entry.fd === 'mem') {
+        continue;
+      }
       const path = entry.path;
       if (isIgnoredNoise(path, ctx)) {
         continue;
@@ -304,6 +325,8 @@ export class Watcher {
       } else if (outsideFileClass(pathClass) && !internal.outsideFilesEver.has(path)) {
         internal.outsideFilesEver.set(path, now);
       }
+      const parentDir = path.slice(0, path.lastIndexOf('/')) || '/';
+      internal.foldersEver.add(parentDir);
       if (!internal.openKeys.has(key)) {
         const lastEmitted = internal.recentFileEvents.get(path);
         if (lastEmitted === undefined || now - lastEmitted >= FILE_EVENT_SUPPRESS_MS) {
@@ -325,10 +348,12 @@ export class Watcher {
             text,
           });
           if (severity === 'red') {
+            card.lastRedAt = now;
+            const displayPath = path.startsWith(`${this.home}/`) ? `~/${path.slice(this.home.length + 1)}` : path;
             this.notifier.send(
               card.key,
               `${card.name} opened a secret file`,
-              text,
+              displayPath,
               now,
             );
           }

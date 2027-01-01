@@ -52,6 +52,9 @@ function makeDeps(input: FakeStream, output: FakeStream) {
       quit = true;
     },
     colorEnabled: false,
+    resolveNames: true,
+    fdaStatus: 'full disk access: yes',
+    terminalRows: [],
   });
   return { tui, watcher, events, wasQuit: () => quit };
 }
@@ -144,7 +147,7 @@ test('renderMainView shows a live agent block with the spec fields', () => {
     pids: [100],
     processes: [{ pid: 100, ppid: 1, basename: 'codex', args: '/usr/local/bin/codex' }],
     projectRoot: '/Users/x/code/truck-sim',
-    host: { appPath: '/Applications/Ghostty.app', bundleId: 'com.mitchellh.ghostty', name: 'Ghostty', services: ['screen recording'] },
+    host: { appPath: '/Applications/Ghostty.app', bundleId: 'com.mitchellh.ghostty', name: 'Ghostty', services: ['screen recording'], permissionsUnknown: false },
     openFiles: [
       { path: '/Users/x/code/truck-sim/a.ts', pathClass: 'project', pid: 100, processName: 'codex' },
     ],
@@ -152,6 +155,7 @@ test('renderMainView shows a live agent block with the spec fields', () => {
     verified: true,
     note: '',
     receipt: null,
+    lastRedAt: 0,
   };
   events.push({
     time: 1000, agentKey: 'k1', agentName: 'Codex', rootPid: 100, processName: 'codex', pid: 100,
@@ -169,6 +173,11 @@ test('renderMainView shows a live agent block with the spec fields', () => {
     width: 100,
     height: 30,
     copiedFlash: false,
+    resolveNames: true,
+    fdaStatus: 'full disk access: yes',
+    terminalRows: [],
+    foldersFor: () => [],
+    now: 2000,
   };
   const lines = renderMainView(state);
   const text = lines.join('\n');

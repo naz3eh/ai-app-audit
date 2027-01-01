@@ -11,9 +11,10 @@ import type { SnapshotSource } from './runner.js';
 export class ReplaySnapshotSource implements SnapshotSource {
   private readonly dir: string;
   private readonly indices: string[];
+  private readonly home: string | undefined;
   private psCalls = 0;
 
-  constructor(dir: string) {
+  constructor(dir: string, home?: string) {
     this.dir = dir;
     const names = new Set<string>();
     if (fs.existsSync(dir)) {
@@ -25,6 +26,7 @@ export class ReplaySnapshotSource implements SnapshotSource {
       }
     }
     this.indices = [...names].sort();
+    this.home = home;
   }
 
   tickCount(): number {
@@ -33,7 +35,11 @@ export class ReplaySnapshotSource implements SnapshotSource {
 
   private readAt(index: string, kind: string): string {
     try {
-      return fs.readFileSync(path.join(this.dir, `${index}-${kind}.txt`), 'utf8');
+      const raw = fs.readFileSync(path.join(this.dir, `${index}-${kind}.txt`), 'utf8');
+      if (this.home) {
+        return raw.split('%HOME%').join(this.home);
+      }
+      return raw;
     } catch {
       return '';
     }

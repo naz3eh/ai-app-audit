@@ -1,0 +1,7 @@
+    1     0     0 01-09:33:14 /sbin/launchd    /sbin/launchd
+  800     1     0   05:00:00 /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal
+  850   800     0   04:00:00 -zsh              -zsh
+  900     1     0   02:00:00 /Applications/Ghostty.app/Contents/MacOS/ghostty /Applications/Ghostty.app/Contents/MacOS/ghostty
+  950   900     0   01:00:00 -zsh              -zsh
+  700   850     0   00:02:10 /usr/local/bin/codex /usr/local/bin/codex
+  701   700     0   00:02:09 node              node /usr/local/lib/codex-runtime/index.js

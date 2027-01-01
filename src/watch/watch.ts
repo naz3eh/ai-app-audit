@@ -1,4 +1,5 @@
 import { execFile, spawn } from 'node:child_process';
+import fs from 'node:fs';
 import os from 'node:os';
 import { collectTcc } from '../tcc.js';
 import { plutilToJson, asObject, asString } from '../plist.js';
@@ -144,21 +145,62 @@ export interface WatchRun {
   webUrl?: string;
 }
 
+// Terminals and editors an agent can inherit powerful permissions from. The
+// empty state lists the ones installed here that hold any of them.
+const TERMINAL_APPS: { name: string; bundleId: string; paths: string[] }[] = [
+  { name: 'Ghostty', bundleId: 'com.mitchellh.ghostty', paths: ['/Applications/Ghostty.app'] },
+  { name: 'Terminal', bundleId: 'com.apple.Terminal', paths: ['/System/Applications/Utilities/Terminal.app'] },
+  { name: 'iTerm2', bundleId: 'com.googlecode.iterm2', paths: ['/Applications/iTerm.app'] },
+  { name: 'Visual Studio Code', bundleId: 'com.microsoft.VSCode', paths: ['/Applications/Visual Studio Code.app'] },
+  { name: 'Cursor', bundleId: 'com.todesktop.230313mzl4w4u92', paths: ['/Applications/Cursor.app'] },
+  { name: 'Windsurf', bundleId: 'com.exafunction.windsurf', paths: ['/Applications/Windsurf.app'] },
+  { name: 'WezTerm', bundleId: 'com.github.wez.wezterm', paths: ['/Applications/WezTerm.app'] },
+  { name: 'Alacritty', bundleId: 'org.alacritty', paths: ['/Applications/Alacritty.app'] },
+  { name: 'kitty', bundleId: 'net.kovidgoyal.kitty', paths: ['/Applications/kitty.app'] },
+  { name: 'Warp', bundleId: 'dev.warp.Warp-Stable', paths: ['/Applications/Warp.app'] },
+  { name: 'Zed', bundleId: 'dev.zed.Zed', paths: ['/Applications/Zed.app'] },
+  { name: 'Hyper', bundleId: 'co.zeit.hyper', paths: ['/Applications/Hyper.app'] },
+];
+
+export function scanTerminalRows(
+  lookupServices: (bundleId: string) => string[],
+  exists: (path: string) => boolean = (p) => fs.existsSync(p),
+): { name: string; services: string[] }[] {
+  const rows: { name: string; services: string[] }[] = [];
+  for (const app of TERMINAL_APPS) {
+    const installed = app.paths.some((path) => exists(path));
+    if (!installed) {
+      continue;
+    }
+    const services = lookupServices(app.bundleId);
+    if (services.length > 0) {
+      rows.push({ name: app.name, services });
+    }
+  }
+  return rows;
+}
+
 export async function runWatch(opts: WatchOptions): Promise<WatchRun> {
   const home = opts.home ?? os.homedir();
   const events = new EventLog();
   const notifier = new Notifier(opts.notify && !opts.replayDir);
 
   let tccRows: TccRow[] = [];
+  let tccReadable = false;
   if (!opts.replayDir) {
     try {
       const tcc = await collectTcc({});
       tccRows = tcc.rows;
+      tccReadable = Boolean(
+        tcc.tccutilRan || tcc.userDb.readable || tcc.systemDb.readable,
+      );
     } catch {
       tccRows = [];
     }
   }
   const lookupServices = (bundleId: string) => friendlyServices(buildServiceLookup(tccRows)(bundleId));
+  const fdaStatus = tccReadable ? 'full disk access: yes' : 'full disk access: no';
+  const terminalRows = scanTerminalRows(lookupServices);
 
   // Info.plist reads are async (plutil), so they resolve in the background:
   // the first tick shows the bundle-name fallback and the next tick picks up
@@ -188,10 +230,11 @@ export async function runWatch(opts: WatchOptions): Promise<WatchRun> {
     resolveNames: opts.resolveNames,
     lookupServices,
     lookupAppInfo,
+    permissionsUnknown: () => !tccReadable,
   });
 
   const source: SnapshotSource = opts.replayDir
-    ? new ReplaySnapshotSource(opts.replayDir)
+    ? new ReplaySnapshotSource(opts.replayDir, home)
     : new LiveSnapshotSource();
 
   const loop = new WatchLoop(source, watcher, opts.intervalMs);
@@ -253,6 +296,9 @@ export async function runWatch(opts: WatchOptions): Promise<WatchRun> {
       run.close();
     },
     colorEnabled: process.stdout.isTTY && !process.env.NO_COLOR,
+    resolveNames: opts.resolveNames,
+    fdaStatus,
+    terminalRows,
   });
   loop.setTickListener(() => tui.render());
   closers.push(() => tui.restore());

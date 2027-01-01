@@ -8,7 +8,7 @@ export class Resolver {
   private inflight = new Set<string>();
   private readonly timeoutMs: number;
 
-  constructor(timeoutMs = 800) {
+  constructor(timeoutMs = 2000) {
     this.timeoutMs = timeoutMs;
   }
 

@@ -54,3 +54,48 @@ footer {
 footer p { margin: 2px 0; }
 
 .empty { padding: 16px 24px; }
+
+.layout { display: flex; align-items: flex-start; }
+main { flex: 1; min-width: 0; }
+#side-panel {
+  width: 340px;
+  margin: 16px 24px 16px 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  font-size: 13px;
+}
+#side-panel h3 { margin: 0; font-size: 14px; }
+#side-panel h4 { margin: 10px 0 4px; font-size: 12px; text-transform: uppercase; color: var(--dim); }
+#side-panel ul.plain { list-style: none; margin: 0; padding: 0; }
+#side-panel ul.plain li { padding: 1px 0; word-break: break-all; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; }
+.panel-head .close {
+  background: none; border: 1px solid var(--border); color: var(--dim);
+  border-radius: 4px; padding: 2px 8px; cursor: pointer; font-size: 12px;
+}
+.panel-head .close:hover { color: var(--text); }
+.copy-btn {
+  margin-top: 8px;
+  background: none; border: 1px solid var(--border); color: var(--dim);
+  border-radius: 4px; padding: 3px 10px; cursor: pointer; font-size: 12px;
+}
+.copy-btn:hover { color: var(--text); border-color: var(--dim); }
+@keyframes slidein {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.card { animation: slidein 0.25s ease-out; }
+@keyframes redglow {
+  0% { box-shadow: 0 0 0 1px var(--red), 0 0 12px rgba(248, 81, 73, 0.5); }
+  100% { box-shadow: 0 0 0 1px var(--red), 0 0 4px rgba(248, 81, 73, 0.2); }
+}
+.card.red-flash {
+  border-color: var(--red);
+  animation: redglow 1s ease-in-out infinite alternate;
+}

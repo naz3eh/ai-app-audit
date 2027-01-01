@@ -90,6 +90,11 @@ export function receiptText(params: {
   return `${parts.join(', ')}.`;
 }
 
+// What to show when TCC data is unreadable: never claim "none".
+export function permissionsUnknownLine(): string {
+  return 'Permissions unknown (grant Full Disk Access to see them)';
+}
+
 // "Can also" line from the host app's granted TCC permissions.
 export function canAlsoLine(hostName: string, services: string[]): string | null {
   const phrases: string[] = [];

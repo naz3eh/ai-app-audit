@@ -11,6 +11,11 @@ export interface AgentRule {
 // Rules are matched against the executable basename of argv[0] and, when
 // argvIncludes is set, require that substring in the full command line.
 // verified is false until someone confirms the rule with ps on a real Mac.
+// Agents spawned by desktop apps (Claude.app, ChatGPT.app, Cursor.app) are
+// caught by the CLI basename rules, because the spawned process keeps its
+// binary name wherever it lives; the host app line then attributes the card
+// to the desktop app through the parent chain. Matching the desktop app's
+// main process instead would fire whenever the app is merely open.
 export const AGENT_RULES: AgentRule[] = [
   { name: 'Claude Code', basename: 'claude', installDirs: ['~/.claude'], verified: true, note: 'verified with ps on macOS 27 against the real CLI' },
   { name: 'Claude Code', basename: 'node', argvIncludes: '@anthropic-ai/claude-code', installDirs: ['~/.claude'], verified: false, note: 'unverified npm install layout' },
@@ -20,9 +25,6 @@ export const AGENT_RULES: AgentRule[] = [
   { name: 'Gemini CLI', basename: 'gemini', installDirs: ['~/.gemini'], verified: false, note: 'unverified process name' },
   { name: 'OpenCode', basename: 'opencode', installDirs: ['~/.opencode'], verified: false, note: 'unverified process name' },
   { name: 'Aider', basename: 'aider', installDirs: ['~/.aider'], verified: false, note: 'unverified process name' },
-  { name: 'Claude', argvIncludes: 'Claude.app/Contents/MacOS', installDirs: [], verified: false, note: 'desktop app main process, unverified agent behavior' },
-  { name: 'Codex', argvIncludes: 'ChatGPT.app/Contents/MacOS', installDirs: [], verified: false, note: 'desktop app main process, unverified agent behavior' },
-  { name: 'Cursor Agent', argvIncludes: 'Cursor.app/Contents/MacOS', installDirs: [], verified: false, note: 'desktop app main process, unverified agent behavior' },
 ];
 
 export function matchAgentRule(basename: string, args: string): AgentRule | null {
