@@ -28,6 +28,8 @@ export interface WebDeps {
   events: EventLog;
   intervalMs: number;
   resolveNames: boolean;
+  home?: string;
+  fdaStatus?: string;
 }
 
 export interface SnapshotEvent {
@@ -36,6 +38,8 @@ export interface SnapshotEvent {
   events: WatchEvent[];
   intervalMs: number;
   resolveNames: boolean;
+  home?: string;
+  fdaStatus?: string;
 }
 
 function tokenMatches(provided: string, expected: string): boolean {
@@ -87,7 +91,9 @@ export function createWebServer(deps: WebDeps, token: string, port: number): htt
       events: deps.events.all(),
       intervalMs: deps.intervalMs,
       resolveNames: deps.resolveNames,
-    };
+      home: deps.home,
+      fdaStatus: deps.fdaStatus,
+    } as SnapshotEvent;
     res.write(`data: ${JSON.stringify(snapshot)}\n\n`);
   };
 
@@ -138,12 +144,14 @@ export function createWebServer(deps: WebDeps, token: string, port: number): htt
       };
       deps.events.onEvent(listener);
       const ping = setInterval(() => {
-        const snapshot: SnapshotEvent = {
+        const snapshot = {
           type: 'snapshot',
           cards: deps.watcher.agentCards(),
           events: deps.events.all(),
           intervalMs: deps.intervalMs,
           resolveNames: deps.resolveNames,
+          home: deps.home,
+          fdaStatus: deps.fdaStatus,
         };
         res.write(`data: ${JSON.stringify(snapshot)}\n\n`);
       }, 1100);

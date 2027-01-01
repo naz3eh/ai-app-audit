@@ -25,6 +25,20 @@
     return n === 1 ? n + ' ' + word : n + ' ' + word + 's';
   }
 
+  function shortenHome(path) {
+    var home = state.home;
+    if (!home || !path) {
+      return path;
+    }
+    if (path === home) {
+      return '~';
+    }
+    if (path.indexOf(home + '/') === 0) {
+      return '~/' + path.slice(home.length + 1);
+    }
+    return path;
+  }
+
   function cardHeadline(card) {
     if (card.exited) {
       return 'finished';
@@ -110,7 +124,7 @@
     var out = [];
     out.push('<div class="panel-head"><h3>' + esc(card.name) + '</h3>' +
       '<button class="close" id="panel-close">close</button></div>');
-    out.push('<p class="dim">' + esc(card.projectRoot || 'unknown folder') + ', pid ' + esc(card.rootPid) + '</p>');
+    out.push('<p class="dim">' + esc(shortenHome(card.projectRoot || 'unknown folder')) + ', pid ' + esc(card.rootPid) + '</p>');
 
     out.push('<h4>processes</h4><ul class="plain">');
     var byPid = {};
@@ -143,7 +157,7 @@
       out.push('<li class="dim">none right now</li>');
     }
     paths.slice(0, 12).forEach(function (path) {
-      out.push('<li class="ev-' + esc(seenPaths[path] === 'secret' ? 'red' : seenPaths[path] === 'personal' ? 'yellow' : 'green') + '">' + esc(path) + '</li>');
+      out.push('<li class="ev-' + esc(seenPaths[path] === 'secret' ? 'red' : seenPaths[path] === 'personal' ? 'yellow' : 'green') + '">' + esc(shortenHome(path)) + '</li>');
     });
     out.push('</ul>');
 
@@ -191,10 +205,28 @@
       parts.push(outside.length + ' outside its project');
     }
     parts.push(state.resolveNames === false ? 'hostnames: off (offline)' : 'hostnames: on');
+    if (state.fdaStatus) {
+      parts.push(state.fdaStatus);
+    }
     statusEl.textContent = parts.join(' · ');
   }
 
+  var lastRenderKey = '';
+  var flashActive = false;
+
+  function renderKey() {
+    var redWindow = (state.cards || []).some(function (c) {
+      return c.lastRedAt && Date.now() - c.lastRedAt < 5000;
+    });
+    return JSON.stringify(state.cards) + '|' + (state.events || []).length + '|' + redWindow;
+  }
+
   function render() {
+    var key = renderKey();
+    if (key === lastRenderKey) {
+      return;
+    }
+    lastRenderKey = key;
     renderStatus();
     var cards = state.cards || [];
     if (cards.length === 0) {
@@ -208,7 +240,7 @@
       var cls = 'card' + (card.exited ? ' finished' : '') + (isRedFlashing(card) ? ' red-flash' : '');
       out.push('<div class="' + cls + '" data-key="' + esc(card.key) + '">');
       out.push('<h2>' + esc(card.name) + ' - ' + esc(cardHeadline(card)) + '</h2>');
-      var project = card.projectRoot || 'unknown folder';
+      var project = shortenHome(card.projectRoot || 'unknown folder');
       out.push('<p class="where">' + esc(project) + ', running in ' + esc(card.host.name) + '</p>');
       var canAlso = canAlsoLine(card.host.name, card.host.services);
       if (canAlso) {
@@ -268,6 +300,8 @@
         if (data.type === 'snapshot') {
           state.cards = data.cards;
           state.events = data.events;
+          state.home = data.home;
+          state.fdaStatus = data.fdaStatus;
           if (data.resolveNames === false) {
             document.getElementById('no-resolve-note').hidden = false;
           }
@@ -290,6 +324,10 @@
       // EventSource retries automatically
     };
   }
+
+  setInterval(function () {
+    render();
+  }, 1000);
 
   connect();
 })();

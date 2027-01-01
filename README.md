@@ -176,6 +176,51 @@ Permission states: `granted`, `limited`, `denied`, `none` (no record exists), `u
 
 Host fields: `coverage.userScope` means camera, microphone and automation records were readable (per-user database or `tccutil list`), `coverage.systemScope` means screen recording, accessibility, input monitoring and full disk access records were readable (system database or `tccutil list`), `coverage.tccutil` means `tccutil list` answered on this system, and `userScopeGap` means this macOS 27 build exposes no way to read the user-scope records at all.
 
+## Watch mode
+
+`ai-app-audit watch` is a live view of what AI agents are doing on this Mac right now: which agent processes are running, which terminal or editor they inherited their permissions from, which files they have open, and which hosts they are talking to. When an agent exits you get a session receipt.
+
+```
+ai-app-audit watch
+```
+
+The default interface is a terminal UI. `--ui` serves the same information as a web UI on 127.0.0.1 instead and opens it in your browser. Flags:
+
+| Flag | Effect |
+|---|---|
+| `--ui` | serve the web UI on 127.0.0.1 instead of the terminal UI |
+| `--port N` | first port to try for the web UI (default 4170, next 10 ports are tried) |
+| `--interval MS` | check interval in milliseconds (default 1000, minimum 500) |
+| `--no-open` | do not open the browser automatically with `--ui` |
+| `--no-notify` | disable macOS notifications for secret file access |
+| `--no-resolve` | never resolve IP addresses to hostnames; the UIs show IPs only |
+| `--json` | stream events as NDJSON lines to stdout instead of any interface |
+
+Watch mode detects agent processes with `ps`, walks each agent's process tree (shells, git, node MCP servers and so on all count toward the agent that spawned them), reads open files and connections with two batched `lsof` calls per interval, and classifies everything it sees:
+
+- **green**: files inside the agent's own project folder (its root process's working directory), including its `node_modules`, and outbound network connections. Green project events do not name the file.
+- **yellow**: files elsewhere in your home folder: `~/Documents`, `~/Desktop`, `~/Downloads`, `~/Pictures`, `~/Movies`, `~/Music`, iCloud Drive and anything else under `~`. Yellow events name the file and say it is outside the project.
+- **red**: secrets. `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `~/.netrc`, `~/.npmrc`, `~/.pypirc`, `~/.docker/config.json`, `~/.kube`, any file named `.env` or `.env.*` anywhere (even inside the project), `~/Library/Keychains`, `~/Library/Messages`, `~/Library/Mail`, `~/Library/Cookies`, Safari data, and Chrome, Arc, Brave, Edge and Firefox profile folders. Red events name the file and, unless `--no-notify` is passed, post a macOS notification (rate limited to one per agent every 10 seconds).
+
+System paths, shared libraries, `/dev`, temp folders, the host app's own bundle and each agent's own install folder are noise and never shown. `cwd` rows, executable images and memory mappings never produce events.
+
+Each card also shows what the agent could do through its host's permissions: agents launched from a terminal or editor inherit that app's TCC grants, so a terminal with Screen Recording or Full Disk Access extends those powers to every agent running inside it. If the TCC data is unreadable the card says so instead of claiming there are none.
+
+TUI keys: up/down select an agent, Enter opens a detail view (process tree, open files, connections with first-seen times, folders touched), Esc goes back, `p` pauses, `c` copies the session receipt, `q` quits. The web UI shows the same information as a grid of cards with a click-through side panel.
+
+### Honest limits
+
+- Everything is sampled once per interval. A file opened and closed between two checks is never seen. Very quick file reads can be missed.
+- Screen Recording and Accessibility *use* cannot be observed live; there is no public API for it. They only ever appear in the "can do" line, as permissions the host holds.
+- Microphone and camera use is not reported. The unified log runs without root and client process identities are visible in its metadata, but on macOS 27 the daemon-side messages that record capture start redact the client pid as `<private>`, and client-side framework chatter fires even for permission-denied attempts, so there is no reliable signal. This was tested with real capture attempts (ffmpeg against the camera and microphone subsystems) and deliberately left out rather than guessed.
+- Detection is a table of process-name rules (`src/watch/known-agents.ts`, one line per agent). Rules that nobody has confirmed against the real process are flagged unverified in the UI. An agent that renames its binary is invisible until someone adds a line.
+- Hostname lookups send reverse DNS queries to your configured resolver. Pass `--no-resolve` and nothing leaves the machine at all; the UIs then show IP addresses only.
+- lsof sees what the operating system reports at that instant; it is not a recording of everything that happened.
+
+### Privacy in watch mode
+
+Same rules as the audit: read-only, offline by default, nothing written except stdout. Watch mode runs `ps` and `lsof` and never modifies anything. The web server binds to 127.0.0.1 only, requires a random per-run token in every URL (printed once on startup), validates the Host header against DNS rebinding, rejects cross-origin requests, and serves with a `default-src 'self'` content security policy. The token is never logged beyond the one URL printed to your terminal. With `--no-resolve`, watch mode performs no network activity of any kind.
+
 ## Adding an app
 
 The detection table lives in `src/known-apps.ts` and each row is one line:
@@ -202,6 +247,8 @@ Tests use Node's built-in test runner with fixture data in `test/fixtures/` (no 
 - [Objective-See KnockKnock](https://objective-see.org/products/knockknock.html) and [BlockBlock](https://objective-see.org/products/blockblock.html) by Patrick Wardle are the classic persistence auditing tools: KnockKnock scans many persistence locations and tells you what is set to run at startup, BlockBlock alerts when something new persists itself. They cover persistence generically for all software; ai-app-audit covers persistence plus TCC capabilities, scoped to AI apps specifically.
 - TCC database viewers: [Mac-Nerd/tcctool](https://github.com/Mac-Nerd/tcctool) dumps both TCC databases to CSV, [slyd0g/SwiftParseTCC](https://github.com/slyd0g/SwiftParseTCC) prints them as tables, and [cch1rag/Clearance](https://github.com/cch1rag/Clearance) is a local-first GUI for browsing and editing a copy of the database. These show raw rows for every app on the system; ai-app-audit interprets the rows for AI apps and adds persistence, helper and risk context.
 - Context: https://x.com/mert/status/2137886754015207615
+
+Watch mode has its own ancestors. [Objective-See TaskExplorer](https://objective-see.org/products/taskexplorer.html) shows per-process open files and network connections on macOS and is the closest prior art for the per-process part; watch mode groups that same operating-system view by agent instead of listing every process. Objective-See [FileMonitor](https://objective-see.org/products/utilities.html) and [ProcessMonitor](https://objective-see.org/products/utilities.html) stream file and process events through Apple's Endpoint Security framework, which is a richer feed but requires root, and [OverSight](https://objective-see.org/products/oversight.html) watches microphone and camera use through the unified log. Session dashboards such as [c9watch](https://github.com/minchenlee/c9watch), [AgentGlance](https://github.com/hezi/AgentGlance), [Lookout](https://github.com/ken-code-wq/lookout) and [AgentTrail](https://github.com/Cod3XdecodE/agenttrail) read agent transcripts and status files to show what agents say they are doing. Watch mode is the complement: it shows what the operating system sees each agent's processes touch, grouped by agent, rather than what the agent reports.
 
 ai-app-audit builds on the work above.
 

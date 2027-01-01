@@ -268,7 +268,7 @@ export async function runWatch(opts: WatchOptions): Promise<WatchRun> {
 
   if (opts.ui) {
     const { server, port, token } = await startWebServer(
-      { watcher, events, intervalMs: opts.intervalMs, resolveNames: opts.resolveNames },
+      { watcher, events, intervalMs: opts.intervalMs, resolveNames: opts.resolveNames, home, fdaStatus },
       opts.port,
     );
     const url = `http://127.0.0.1:${port}/?t=${token}`;
