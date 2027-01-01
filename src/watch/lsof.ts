@@ -115,7 +115,7 @@ export function parseLsofNet(output: string): LsofNetEntry[] {
         const local = value.slice(0, arrow);
         const remoteRaw = value.slice(arrow + 2);
         const remote = splitEndpoint(remoteRaw);
-        if (!remote) {
+        if (!remote || remote.host === '*') {
           break;
         }
         entries.push({

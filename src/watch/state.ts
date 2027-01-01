@@ -305,8 +305,8 @@ export class Watcher {
         internal.outsideFilesEver.set(path, now);
       }
       if (!internal.openKeys.has(key)) {
-        const lastEmitted = internal.recentFileEvents.get(path) ?? 0;
-        if (now - lastEmitted >= FILE_EVENT_SUPPRESS_MS) {
+        const lastEmitted = internal.recentFileEvents.get(path);
+        if (lastEmitted === undefined || now - lastEmitted >= FILE_EVENT_SUPPRESS_MS) {
           internal.recentFileEvents.set(path, now);
           const severity =
             pathClass === 'secret' ? 'red' : pathClass === 'personal' ? 'yellow' : 'green';
@@ -349,6 +349,7 @@ export class Watcher {
 
     for (const conn of internal.connMap.values()) {
       conn.open = false;
+      conn.sockets = 0;
     }
 
     for (const entry of entries) {

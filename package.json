@@ -21,7 +21,7 @@
     "build": "tsc -p tsconfig.json && node scripts/copy-web.mjs",
     "clean": "rm -rf dist build",
     "prepack": "npm run build",
-    "test": "tsc -p tsconfig.test.json && node --test build/test/*.test.js"
+    "test": "tsc -p tsconfig.test.json && node scripts/copy-web.mjs build/src/web && node --test build/test/*.test.js"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",

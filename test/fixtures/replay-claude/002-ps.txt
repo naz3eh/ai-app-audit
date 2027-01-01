@@ -1,0 +1,5 @@
+    1     0     0 01-09:33:14 /sbin/launchd    /sbin/launchd
+  900     1     0   02:00:00 /Applications/Ghostty.app/Contents/MacOS/ghostty /Applications/Ghostty.app/Contents/MacOS/ghostty
+  950   900     0   01:00:00 -zsh              -zsh
+  990   950     0   00:00:30 /Users/x/.local/bin/claude /Users/x/.local/bin/claude
+  991   990     0   00:00:29 node              node /Users/x/.claude/mcp/server.js
