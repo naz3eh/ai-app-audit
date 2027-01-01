@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ai-app-audit - watching</title>
+<link rel="stylesheet" href="/style.css?t=__TOKEN__">
+</head>
+<body>
+<header>
+  <h1>ai-app-audit</h1>
+  <p class="tagline">watching for agent activity on this Mac</p>
+</header>
+<div class="empty" id="empty-state">
+  <p>No agents running yet.</p>
+  <p class="dim">Start Claude Code, Codex or another agent and it appears here within a second.</p>
+</div>
+<main id="cards">
+</main>
+<footer>
+  <p>Checked every second. Very quick file reads can be missed. Read-only.</p>
+  <p id="no-resolve-note" class="dim" hidden>Nothing leaves this Mac.</p>
+</footer>
+<script src="/app.js?t=__TOKEN__"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {
   "name": "ai-app-audit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "List every AI desktop app on your Mac and what it can do: TCC permissions, login items, background helpers. Read-only, offline, no sudo.",
   "license": "MIT",
   "author": "Nazeeh Vahora",
@@ -18,7 +18,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node scripts/copy-web.mjs",
     "clean": "rm -rf dist build",
     "prepack": "npm run build",
     "test": "tsc -p tsconfig.test.json && node --test build/test/*.test.js"
